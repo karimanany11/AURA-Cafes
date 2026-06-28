@@ -1,0 +1,11 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /cafeProfiles/{profileId} {
+      // Public cafe pages need read access
+      allow read: if true;
+      // Any signed-in user can manage profiles (your admin account)
+      allow create, update, delete: if request.auth != null;
+    }
+  }
+}

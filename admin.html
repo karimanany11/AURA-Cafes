@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="en" class="admin-scroll">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>AURA Admin</title>
+    <link rel="stylesheet" href="css/admin.css">
+</head>
+<body class="admin-page">
+    <div class="bg-orbs" aria-hidden="true">
+        <div class="bg-mesh"></div>
+        <span class="orb orb-1"></span>
+        <span class="orb orb-2"></span>
+        <span class="orb orb-3"></span>
+    </div>
+
+    <div id="login-screen" class="login-screen">
+        <div class="login-container">
+            <h1 class="aura-wordmark">AURA</h1>
+            <p class="hero-sub">Cafe & Restaurant Admin</p>
+            <div id="login-error" class="error-msg hidden"></div>
+            <form id="login-form">
+                <div class="form-row">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" required autocomplete="email" placeholder="admin@example.com">
+                </div>
+                <div class="form-row">
+                    <label for="login-password">Password</label>
+                    <input type="password" id="login-password" required autocomplete="current-password" placeholder="••••••••">
+                </div>
+                <button type="submit" class="btn btn-primary">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="admin-screen" class="hidden admin-dashboard">
+        <header class="admin-header">
+            <div class="header-brand">
+                <span class="aura-wordmark">AURA</span>
+                <span class="header-sub">Admin Panel</span>
+            </div>
+            <div class="user-info">
+                <span id="admin-email"></span>
+                <button type="button" id="logout-btn" class="btn btn-ghost btn-sm">Logout</button>
+            </div>
+        </header>
+
+        <main class="admin-main">
+            <div id="status-banner" class="status-banner info hidden"></div>
+            <div class="stats-row">
+                <div class="stat-card"><div class="num" id="stat-total">0</div><div class="label">Total</div></div>
+                <div class="stat-card active"><div class="num" id="stat-active">0</div><div class="label">Active</div></div>
+                <div class="stat-card expired"><div class="num" id="stat-expired">0</div><div class="label">Expired</div></div>
+            </div>
+
+            <div class="toolbar">
+                <div class="filter-tabs">
+                    <button type="button" class="filter-tab active" data-filter="all">All</button>
+                    <button type="button" class="filter-tab" data-filter="active">Active</button>
+                    <button type="button" class="filter-tab expired-tab" data-filter="expired">Expired</button>
+                </div>
+                <button type="button" id="quick-add-btn" class="btn btn-secondary btn-sm">⌘ Quick Add</button>
+                <button type="button" id="add-profile-btn" class="btn btn-success btn-sm">+ Add Profile</button>
+                <button type="button" id="retry-load-btn" class="btn btn-ghost btn-sm hidden">Retry</button>
+            </div>
+
+            <div id="profiles-container" class="profiles-grid"></div>
+            <div id="empty-state" class="empty-state hidden">
+                <p>No profiles yet. Click "+ Add Profile" to create one.</p>
+            </div>
+        </main>
+    </div>
+
+    <div id="edit-modal" class="modal-overlay hidden">
+        <div class="modal">
+            <div class="modal-header">
+                <h2 id="modal-title">Edit Profile</h2>
+                <button type="button" class="modal-close" id="close-modal" aria-label="Close">&times;</button>
+            </div>
+            <form id="profile-form">
+                <input type="hidden" id="profile-doc-id">
+                <div class="modal-body">
+                    <div class="form-section">
+                        <h3>Basic Info</h3>
+                        <div class="form-grid">
+                            <div class="form-row"><label for="profile-name">Business Name</label><input type="text" id="profile-name" required></div>
+                            <div class="form-row"><label for="profile-slug">URL Slug</label><input type="text" id="profile-slug" required pattern="[a-z0-9-]+"><small>preview.html?id=slug</small></div>
+                            <div class="form-row"><label for="profile-type">Type</label><select id="profile-type"><option value="cafe">Cafe</option><option value="restaurant">Restaurant</option></select></div>
+                            <div class="form-row"><label for="profile-expire">Expire Date</label><input type="date" id="profile-expire"></div>
+                            <div class="form-row"><label for="profile-logo">Logo URL</label><input type="url" id="profile-logo"></div>
+                            <div class="form-row"><label for="profile-favicon">Favicon URL</label><input type="url" id="profile-favicon"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Languages</h3>
+                        <div class="checkbox-row">
+                            <label class="inline"><input type="checkbox" id="lang-en" checked> English</label>
+                            <label class="inline"><input type="checkbox" id="lang-ar" checked> Arabic</label>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Welcome Text</h3>
+                        <div class="form-grid">
+                            <div class="form-row"><label>English</label><input type="text" id="welcome-en"></div>
+                            <div class="form-row"><label>Arabic</label><input type="text" id="welcome-ar"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Page Cards — Show on Cafe Page</h3>
+                        <small class="section-hint">Choose which cards and slides appear for guests. Content must still be filled in below.</small>
+                        <div class="checkbox-row card-visibility-grid" id="card-visibility-fields"></div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Menu Links</h3>
+                        <div class="form-grid">
+                            <div class="form-row"><label>Arabic Menu</label><input type="url" id="menu-link-ar"></div>
+                            <div class="form-row"><label>English Menu</label><input type="url" id="menu-link-en"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Payment & WiFi</h3>
+                        <div class="form-grid">
+                            <div class="form-row"><label>Instapay Payment Link</label><input type="url" id="payment-instapay" placeholder="https://ipn.eg/S/.../instapay/..."><small>Share link from InstaPay app — opens app to pay</small></div>
+                            <div class="form-row"><label>Vodafone Cash Number</label><input type="text" id="payment-vodafone" placeholder="01012345678"><small>Shown on the page with a copy button</small></div>
+                            <div class="form-row" style="grid-column:1/-1"><label>Google Review Link</label><input type="url" id="google-review-url" placeholder="https://g.page/r/.../review"><small>Opens Google review page when guest taps the card</small></div>
+                            <div class="form-row"><label>WiFi Network</label><input type="text" id="wifi-network"></div>
+                            <div class="form-row"><label>WiFi Password</label><input type="text" id="wifi-password"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Theme — Colors & Fonts</h3>
+                        <div class="form-grid" id="theme-fields"></div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Location</h3>
+                        <div class="form-grid">
+                            <div class="form-row"><label>Working Hours</label><input type="text" id="location-hours"></div>
+                            <div class="form-row"><label>Map Link</label><input type="url" id="location-map-link"></div>
+                            <div class="form-row" style="grid-column:1/-1"><label>Map Image URL</label><input type="url" id="location-map-image"></div>
+                            <div class="form-row"><label>Address (EN)</label><input type="text" id="address-en"></div>
+                            <div class="form-row"><label>Address (AR)</label><input type="text" id="address-ar"></div>
+                        </div>
+                    </div>
+
+                    <div class="form-section">
+                        <h3>Social Links</h3>
+                        <div class="form-grid">
+                            <div class="form-row"><label>WhatsApp</label><input type="url" id="social-whatsapp"></div>
+                            <div class="form-row"><label>WhatsApp Channel</label><input type="url" id="social-whatsappChannel"></div>
+                            <div class="form-row"><label>Facebook</label><input type="url" id="social-facebook"></div>
+                            <div class="form-row"><label>Instagram</label><input type="url" id="social-instagram"></div>
+                            <div class="form-row"><label>TikTok</label><input type="url" id="social-tiktok"></div>
+                            <div class="form-row"><label>Telegram</label><input type="url" id="social-telegram"></div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-ghost" id="cancel-edit">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Save Profile</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="quick-terminal" class="quick-terminal hidden" aria-label="Quick Add Terminal">
+        <div class="quick-terminal-header">
+            <span class="quick-terminal-title">AURA Quick Add</span>
+            <span class="quick-terminal-hint">Enter to run · help for syntax</span>
+            <button type="button" id="quick-terminal-close" class="btn btn-ghost btn-sm" aria-label="Close">✕</button>
+        </div>
+        <div id="quick-terminal-output" class="quick-terminal-output"></div>
+        <div class="quick-terminal-input-row">
+            <span class="quick-terminal-prompt">$</span>
+            <textarea id="quick-terminal-input" class="quick-terminal-input" rows="1" placeholder='add "My Cafe" or name=My Cafe then save' spellcheck="false"></textarea>
+        </div>
+        <div class="quick-terminal-actions">
+            <button type="button" id="quick-run-btn" class="btn btn-primary btn-sm">Run</button>
+            <button type="button" id="quick-save-btn" class="btn btn-success btn-sm">Save Profile</button>
+            <button type="button" id="quick-open-btn" class="btn btn-ghost btn-sm">Open in Editor</button>
+        </div>
+    </div>
+
+    <script type="module" src="js/admin.js"></script>
+</body>
+</html>
